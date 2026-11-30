@@ -11,12 +11,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.ArgumentCaptor;
@@ -25,10 +29,14 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import sopt.org.homepage.global.common.dto.PaginateResponseDto;
 import sopt.org.homepage.global.common.util.ArrayUtil;
 import sopt.org.homepage.infrastructure.external.playground.PlaygroundService;
+import sopt.org.homepage.infrastructure.external.playground.dto.PlaygroundProjectDetailResponse;
+import sopt.org.homepage.infrastructure.external.playground.dto.PlaygroundProjectDetailResponse.ProjectMemberResponse;
 import sopt.org.homepage.project.dto.request.GetProjectsRequestDto;
 import sopt.org.homepage.project.dto.response.ProjectDetailResponseDto;
 import sopt.org.homepage.project.dto.response.ProjectsResponseDto;
 import sopt.org.homepage.project.dto.type.ProjectType;
+import sopt.org.homepage.project.dto.type.ServiceType;
+import sopt.org.homepage.project.mapper.ProjectResponseMapper;
 
 @ExtendWith(MockitoExtension.class) // Mockito(Mock 라이브러리) 활성화
 @DisplayName("Project 서비스 테스트")
@@ -258,6 +266,43 @@ class ProjectServiceTest {
             assertThat(result.getName()).isEqualTo("테스트 프로젝트");
             assertThat(result.getGeneration()).isEqualTo(35);
         }
+
+        @ParameterizedTest(name = "{index}: 서비스={0}, 역할={1}, 플랫폼={2}")
+        @CsvSource(value = {
+                "APP     | ANDROID             | [\"Android\"]",
+                "APP     | IOS                 | [\"iOS\"]",
+                "APP     | IOS,ANDROID,ANDROID | [\"Android\",\"iOS\"]",
+                "WEB     | IOS,ANDROID         | []",
+                "APP     | SERVER,DESIGN       | []",
+                "APP     | ''                  | []",
+                "WEB,APP | IOS,ANDROID         | [\"Android\",\"iOS\"]"
+        }, delimiter = '|')
+        @DisplayName("✅ 정상: 팀원 구성에 따른 앱 플랫폼 반환")
+        void toProjectDetailResponse_PlatformTypes(
+                String serviceTypes, String roles, String expectedPlatforms) throws Exception {
+            // given
+            var objectMapper = new ObjectMapper().findAndRegisterModules();
+            List<ServiceType> services = Arrays.stream(serviceTypes.split(","))
+                    .map(ServiceType::valueOf)
+                    .toList();
+            List<ProjectMemberResponse> members = Arrays.stream(roles.split(","))
+                    .filter(role -> !role.isEmpty())
+                    .map(role -> new ProjectMemberResponse(
+                            1L, role, null, true, "팀원", List.of(35), null, true))
+                    .toList();
+            var project = new PlaygroundProjectDetailResponse(
+                    1L, "테스트 프로젝트", 1L, 35, ProjectType.APPJAM, null, null,
+                    services, true, false, "요약", "설명", null, null,
+                    List.of(), null, null, members, List.of());
+
+            // when
+            var response = new ProjectResponseMapper().toProjectDetailResponse(project);
+
+            // then
+            assertThat(objectMapper.valueToTree(response).get("platformTypes"))
+                    .isEqualTo(objectMapper.readTree(expectedPlatforms));
+        }
+
     }
 
     // ===== Helper Methods =====
