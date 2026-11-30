@@ -1,5 +1,6 @@
-package sopt.org.homepage.global.common.mapper;
+package sopt.org.homepage.project.mapper;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import org.springframework.stereotype.Component;
@@ -12,10 +13,12 @@ import sopt.org.homepage.project.dto.record.Member;
 import sopt.org.homepage.project.dto.response.ProjectDetailResponseDto;
 import sopt.org.homepage.project.dto.response.ProjectsResponseDto;
 import sopt.org.homepage.project.dto.type.LinkType;
+import sopt.org.homepage.project.dto.type.PlatformType;
+import sopt.org.homepage.project.dto.type.ServiceType;
 
 
 @Component
-public class ResponseMapper {
+public class ProjectResponseMapper {
 
     public ProjectsResponseDto toProjectResponse(PlaygroundProjectResponseDto project) {
         List<Link> links = project.links() != null ?
@@ -58,6 +61,7 @@ public class ResponseMapper {
                 ))
                 .toList();
         String projectImage = project.images().isEmpty() ? null : project.images().get(0);
+        List<PlatformType> platformTypes = resolvePlatformTypes(project.serviceType(), members);
 
         return ProjectDetailResponseDto.builder()
                 .id(project.id())
@@ -66,6 +70,7 @@ public class ResponseMapper {
                 .category(category)
                 .projectImage(projectImage)
                 .serviceType(project.serviceType())
+                .platformTypes(platformTypes)
                 .summary(project.summary())
                 .detail(project.detail())
                 .logoImage(project.logoImage())
@@ -79,6 +84,22 @@ public class ResponseMapper {
                 .updatedAt(project.updatedAt())
                 .members(members)
                 .build();
+    }
+
+    private List<PlatformType> resolvePlatformTypes(List<ServiceType> serviceTypes, List<Member> members) {
+        if (serviceTypes == null || !serviceTypes.contains(ServiceType.APP)) {
+            return List.of();
+        }
+
+        List<Role> roles = members.stream().map(Member::role).toList();
+        List<PlatformType> platformTypes = new ArrayList<>(2);
+        if (roles.contains(Role.ANDROID)) {
+            platformTypes.add(PlatformType.ANDROID);
+        }
+        if (roles.contains(Role.IOS)) {
+            platformTypes.add(PlatformType.IOS);
+        }
+        return platformTypes;
     }
 
 }

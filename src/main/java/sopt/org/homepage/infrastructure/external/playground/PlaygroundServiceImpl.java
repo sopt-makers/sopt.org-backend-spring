@@ -11,7 +11,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import sopt.org.homepage.global.common.constants.CacheType;
-import sopt.org.homepage.global.common.mapper.ResponseMapper;
 import sopt.org.homepage.global.common.util.ArrayUtil;
 import sopt.org.homepage.global.config.AuthConfig;
 import sopt.org.homepage.infrastructure.cache.CacheService;
@@ -23,13 +22,14 @@ import sopt.org.homepage.project.dto.response.ProjectDetailResponseDto;
 import sopt.org.homepage.project.dto.response.ProjectsResponseDto;
 import sopt.org.homepage.project.dto.type.ProjectType;
 import sopt.org.homepage.project.dto.type.ServiceType;
+import sopt.org.homepage.project.mapper.ProjectResponseMapper;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class PlaygroundServiceImpl implements PlaygroundService {
     private final PlaygroundClient playgroundClient;
-    private final ResponseMapper responseMapper;
+    private final ProjectResponseMapper projectResponseMapper;
     private final AuthConfig authConfig;
     private final ArrayUtil arrayUtil;
     private final CacheService cacheService;
@@ -53,7 +53,7 @@ public class PlaygroundServiceImpl implements PlaygroundService {
         if (projectResponse == null) {
             throw new RuntimeException("프로젝트 데이터를 가져오지 못했습니다.");
         }
-        return responseMapper.toProjectDetailResponse(projectResponse);
+        return projectResponseMapper.toProjectDetailResponse(projectResponse);
     }
 
     // ===== Private Methods =====
@@ -136,7 +136,7 @@ public class PlaygroundServiceImpl implements PlaygroundService {
         );
 
         return uniqueProjects.stream()
-                .map(project -> responseMapper.toProjectResponse(
+                .map(project -> projectResponseMapper.toProjectResponse(
                         project.ProjectWithLink(
                                 project.links() != null
                                         ? arrayUtil.dropDuplication(project.links(),
