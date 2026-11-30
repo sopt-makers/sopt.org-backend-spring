@@ -61,6 +61,7 @@ public class ProjectResponseMapper {
                 ))
                 .toList();
         String projectImage = project.images().isEmpty() ? null : project.images().get(0);
+        List<PlatformType> platformTypes = resolvePlatformTypes(project.serviceType(), members);
 
         return ProjectDetailResponseDto.builder()
                 .id(project.id())
@@ -69,6 +70,7 @@ public class ProjectResponseMapper {
                 .category(category)
                 .projectImage(projectImage)
                 .serviceType(project.serviceType())
+                .platformTypes(platformTypes)
                 .summary(project.summary())
                 .detail(project.detail())
                 .logoImage(project.logoImage())
@@ -81,7 +83,6 @@ public class ProjectResponseMapper {
                 .uploadedAt(project.createdAt())
                 .updatedAt(project.updatedAt())
                 .members(members)
-                .platformTypes(resolvePlatformTypes(project.serviceType(), members))
                 .build();
     }
 
