@@ -267,19 +267,20 @@ class ProjectServiceTest {
             assertThat(result.getGeneration()).isEqualTo(35);
         }
 
-        @ParameterizedTest(name = "{index}: 서비스={0}, 역할={1}, 플랫폼={2}")
+        @ParameterizedTest(name = "{index}: 서비스={0}, 역할={1}, 링크={2}, 플랫폼={3}")
         @CsvSource(value = {
-                "APP     | ANDROID             | [\"Android\"]",
-                "APP     | IOS                 | [\"iOS\"]",
-                "APP     | IOS,ANDROID,ANDROID | [\"Android\",\"iOS\"]",
-                "WEB     | IOS,ANDROID         | []",
-                "APP     | SERVER,DESIGN       | []",
-                "APP     | ''                  | []",
-                "WEB,APP | IOS,ANDROID         | [\"Android\",\"iOS\"]"
+                "APP     | IOS,ANDROID         | ''                    | [\"Android\",\"iOS\"]",
+                "APP     | ''                  | ''                    | []",
+                "APP     | ''                  | googlePlay            | [\"Android\"]",
+                "APP     | ''                  | appStore              | [\"iOS\"]",
+                "APP     | IOS                 | googlePlay            | [\"Android\",\"iOS\"]",
+                "WEB,APP | IOS,ANDROID         | googlePlay,appStore   | [\"Android\",\"iOS\"]",
+                "APP     | ''                  | website,github        | []",
+                "WEB     | IOS,ANDROID         | googlePlay,appStore   | []"
         }, delimiter = '|')
-        @DisplayName("✅ 정상: 팀원 구성에 따른 앱 플랫폼 반환")
+        @DisplayName("✅ 정상: 팀원 역할과 스토어 링크에 따른 앱 플랫폼 반환")
         void toProjectDetailResponse_PlatformTypes(
-                String serviceTypes, String roles, String expectedPlatforms) throws Exception {
+                String serviceTypes, String roles, String linkTypes, String expectedPlatforms) throws Exception {
             // given
             var objectMapper = new ObjectMapper().findAndRegisterModules();
             List<ServiceType> services = Arrays.stream(serviceTypes.split(","))
@@ -290,10 +291,15 @@ class ProjectServiceTest {
                     .map(role -> new ProjectMemberResponse(
                             1L, role, null, true, "팀원", List.of(35), null, true))
                     .toList();
+            var links = Arrays.stream(linkTypes.split(","))
+                    .filter(linkType -> !linkType.isEmpty())
+                    .map(linkType -> new PlaygroundProjectDetailResponse.ProjectLinkResponse(
+                            1L, linkType, "https://example.com"))
+                    .toList();
             var project = new PlaygroundProjectDetailResponse(
                     1L, "테스트 프로젝트", 1L, 35, ProjectType.APPJAM, null, null,
                     services, true, false, "요약", "설명", null, null,
-                    List.of(), null, null, members, List.of());
+                    List.of(), null, null, members, links);
 
             // when
             var response = new ProjectResponseMapper().toProjectDetailResponse(project);

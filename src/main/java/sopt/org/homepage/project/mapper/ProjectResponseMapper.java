@@ -61,7 +61,7 @@ public class ProjectResponseMapper {
                 ))
                 .toList();
         String projectImage = project.images().isEmpty() ? null : project.images().get(0);
-        List<PlatformType> platformTypes = resolvePlatformTypes(project.serviceType(), members);
+        List<PlatformType> platformTypes = resolvePlatformTypes(project.serviceType(), members, links);
 
         return ProjectDetailResponseDto.builder()
                 .id(project.id())
@@ -86,17 +86,22 @@ public class ProjectResponseMapper {
                 .build();
     }
 
-    private List<PlatformType> resolvePlatformTypes(List<ServiceType> serviceTypes, List<Member> members) {
+    private List<PlatformType> resolvePlatformTypes(
+            List<ServiceType> serviceTypes, List<Member> members, List<Link> links) {
         if (serviceTypes == null || !serviceTypes.contains(ServiceType.APP)) {
             return List.of();
         }
 
         List<Role> roles = members.stream().map(Member::role).toList();
+        List<LinkType> linkTypes = links.stream()
+                .filter(link -> link.url() != null && !link.url().isBlank())
+                .map(Link::title)
+                .toList();
         List<PlatformType> platformTypes = new ArrayList<>(2);
-        if (roles.contains(Role.ANDROID)) {
+        if (roles.contains(Role.ANDROID) || linkTypes.contains(LinkType.GOOGLE_PLAYSTORE)) {
             platformTypes.add(PlatformType.ANDROID);
         }
-        if (roles.contains(Role.IOS)) {
+        if (roles.contains(Role.IOS) || linkTypes.contains(LinkType.APP_STORE)) {
             platformTypes.add(PlatformType.IOS);
         }
         return platformTypes;
