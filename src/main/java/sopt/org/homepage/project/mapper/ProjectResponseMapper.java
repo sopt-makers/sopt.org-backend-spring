@@ -60,7 +60,8 @@ public class ProjectResponseMapper {
                         member.memberDescription()
                 ))
                 .toList();
-        String projectImage = project.images().isEmpty() ? null : project.images().get(0);
+        List<String> projectImages = project.images() != null ? project.images() : List.of();
+        String projectImage = projectImages.isEmpty() ? null : projectImages.get(0);
         List<PlatformType> platformTypes = resolvePlatformTypes(project.serviceType(), members, links);
 
         return ProjectDetailResponseDto.builder()
@@ -69,6 +70,7 @@ public class ProjectResponseMapper {
                 .generation(project.generation())
                 .category(category)
                 .projectImage(projectImage)
+                .projectImages(projectImages)
                 .serviceType(project.serviceType())
                 .platformTypes(platformTypes)
                 .summary(project.summary())
