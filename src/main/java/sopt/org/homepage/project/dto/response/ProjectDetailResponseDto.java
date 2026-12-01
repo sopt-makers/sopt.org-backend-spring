@@ -34,6 +34,9 @@ public class ProjectDetailResponseDto extends ProjectsResponseDto {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)  // 빈 문자열이나 null일 경우 JSON에서 제외
     private final String projectImage;
 
+    @Schema(description = "프로젝트 이미지 URL 목록", requiredMode = Schema.RequiredMode.REQUIRED)
+    private final List<String> projectImages;
+
     @Schema(description = "앱 플랫폼 종류", requiredMode = Schema.RequiredMode.REQUIRED)
     private final List<PlatformType> platformTypes;
 
@@ -50,6 +53,7 @@ public class ProjectDetailResponseDto extends ProjectsResponseDto {
     private final List<Member> members;
 
     public ProjectDetailResponseDto(Long id, String name, Integer generation, Category category, String projectImage,
+                                    List<String> projectImages,
                                     List<PlatformType> platformTypes,
                                     List<ServiceType> serviceType, String summary, String detail, String logoImage,
                                     String thumbnailImage, Boolean isAvailable, Boolean isFounding, List<Link> links,
@@ -62,6 +66,7 @@ public class ProjectDetailResponseDto extends ProjectsResponseDto {
         this.startAt = startAt;
         this.endAt = endAt;
         this.projectImage = projectImage;
+        this.projectImages = projectImages;
         this.platformTypes = platformTypes;
         this.uploadedAt = uploadedAt;
         this.updatedAt = updatedAt;
